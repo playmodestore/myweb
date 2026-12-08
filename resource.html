@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resource — PlaysMode</title>
+<meta name="monetag" content="b82851f579b459f6f287b4e0194426b8">
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232ea043'/><text x='50' y='70' font-size='60' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'>P</text></svg>" />
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="wrap top-bar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">P</span><span class="brand-text">PlaysMode<span class="dot">.</span></span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span style="font-weight:900;font-size:20px;">Menu</span>
+    <button class="close-btn" id="closeDrawer" style="font-size:24px;">✕</button>
+  </div>
+  <div class="drawer-section">
+    <h4>Appearance</h4>
+    <div class="theme-switch" id="themeSwitcher">
+      <button class="theme-btn" data-theme="snow">❄️</button>
+      <button class="theme-btn active" data-theme="dark">🌙</button>
+      <button class="theme-btn" data-theme="light">☀️</button>
+    </div>
+  </div>
+  <div class="drawer-section" id="userActions"></div>
+</div>
+
+<main class="wrap" id="detail" style="padding-top:20px; padding-bottom:80px;">
+  <div class="skeleton" style="height:400px;"></div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="ico">🏠</span><span>Home</span></a>
+  <a href="resources.html" class="nav-item active"><span class="ico">🔍</span><span>Search</span></a>
+  <a href="profile.html" class="nav-item" id="navProfile"><span class="ico">👤</span><span>Profile</span></a>
+</nav>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script type="module">
+  import { initShell, getResource, fetchResources, resourceCard, downloadResource, toast, formatCount, escapeHtml } from "./app.js";
+  import { CATEGORIES } from "./firebase-config.js";
+  initShell();
+
+  const id = new URLSearchParams(location.search).get("id");
+  const root = document.getElementById("detail");
+
+  if (!id) {
+    root.innerHTML = `<div class="empty">❌ No resource selected. <a href="resources.html" style="color:var(--accent);">Browse</a>.</div>`;
+  } else {
+    try {
+      const r = await getResource(id);
+      if (!r) root.innerHTML = `<div class="empty">❌ Resource not found.</div>`;
+      else render(r);
+    } catch (e) {
+      root.innerHTML = `<div class="empty">⚠️ Failed to load.</div>`;
+    }
+  }
+
+  async function render(r) {
+    const cat = CATEGORIES.find(c => c.id === r.category);
+    const thumb = r.thumbnailUrl || "https://placehold.co/1200x630/161b22/2ea043?text=PlaysMode";
+
+    document.title = `${r.title} — PlaysMode`;
+
+    root.innerHTML = `
+      <a href="resources.html" style="color:var(--text-2); font-size:13px; font-weight:700; display:inline-block; margin-bottom:16px;">← Back</a>
+      <div style="border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--bg-sunk); margin-bottom:20px;">
+        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(r.title)}" style="width:100%; aspect-ratio:16/9; object-fit:cover;" />
+      </div>
+
+      <h1 style="font-size:24px; font-weight:800; margin-bottom:8px;">${escapeHtml(r.title)}</h1>
+      
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
+        ${cat ? `<span style="font-size:11px; background:var(--accent-soft); color:var(--accent); padding:4px 8px; border-radius:6px; font-weight:800;">${cat.icon} ${cat.name}</span>` : ""}
+        ${r.mcVersion ? `<span style="font-size:11px; background:var(--bg-sunk); border:1px solid var(--border); padding:4px 8px; border-radius:6px; font-weight:600;">v${escapeHtml(r.mcVersion)}</span>` : ""}
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:16px; background:var(--bg-elev); border:1px solid var(--border); border-radius:14px; margin-bottom:20px;">
+        <div><span style="font-size:10px; color:var(--text-3); font-weight:800; text-transform:uppercase;">Creator</span><p style="font-size:14px; font-weight:700; margin-top:2px;">${escapeHtml(r.creator || "EpicoPlaysYT")}</p></div>
+        <div><span style="font-size:10px; color:var(--text-3); font-weight:800; text-transform:uppercase;">Downloads</span><p style="font-size:14px; font-weight:700; margin-top:2px;">${formatCount(r.downloads || 0)}</p></div>
+      </div>
+
+      <button class="btn btn-primary" id="dlBtn" style="width:100%; height:50px; font-size:16px; margin-bottom:24px;" ${r.fileUrl ? "" : "disabled"}>
+        ${r.fileUrl ? "⬇️ Download Now" : "Link Unavailable"}
+      </button>
+
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:8px;">📝 Description</h3>
+      <p style="color:var(--text-2); font-size:14px; white-space:pre-wrap; line-height:1.6; margin-bottom:24px;">${escapeHtml(r.description || "No description provided.")}</p>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;" />
+
+      <h3 style="font-size:16px; font-weight:800; margin-bottom:12px;">🔗 Related</h3>
+      <div class="grid" id="relatedGrid"></div>
+    `;
+
+    document.getElementById("dlBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("dlBtn");
+      btn.disabled = true; btn.textContent = "Opening...";
+      try { await downloadResource(r.id, r.fileUrl); } 
+      catch(e) { toast("⚠️ " + e.message, "error"); }
+      finally { setTimeout(() => { btn.disabled = false; btn.textContent = "⬇️ Download Now"; }, 1500); }
+    });
+
+    try {
+      const all = await fetchResources();
+      const related = all.filter(x => x.id !== r.id && x.category === r.category).slice(0, 4);
+      document.getElementById("relatedGrid").innerHTML = related.length ? related.map(resourceCard).join("") : `<div class="empty">No related resources.</div>`;
+    } catch {}
+  }
+</script>
+</body>
+</html>

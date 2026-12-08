@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profile — PlaysMode</title>
+<meta name="monetag" content="b82851f579b459f6f287b4e0194426b8">
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232ea043'/><text x='50' y='70' font-size='60' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'>P</text></svg>" />
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="wrap top-bar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">P</span><span class="brand-text">PlaysMode<span class="dot">.</span></span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span style="font-weight:900;font-size:20px;">Menu</span>
+    <button class="close-btn" id="closeDrawer" style="font-size:24px;">✕</button>
+  </div>
+  <div class="drawer-section">
+    <h4>Appearance</h4>
+    <div class="theme-switch" id="themeSwitcher">
+      <button class="theme-btn" data-theme="snow">❄️</button>
+      <button class="theme-btn active" data-theme="dark">🌙</button>
+      <button class="theme-btn" data-theme="light">☀️</button>
+    </div>
+  </div>
+  <div class="drawer-section" id="userActions"></div>
+</div>
+
+<main class="wrap" style="padding-top:20px; padding-bottom:80px;">
+  <div id="profileRoot"><div class="skeleton" style="height:300px;"></div></div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="ico">🏠</span><span>Home</span></a>
+  <a href="resources.html" class="nav-item"><span class="ico">🔍</span><span>Search</span></a>
+  <a href="profile.html" class="nav-item active"><span class="ico">👤</span><span>Profile</span></a>
+</nav>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script type="module">
+  import { auth, ADMIN_EMAILS } from "./firebase-config.js";
+  import { initShell, toast, doSignOut, escapeHtml } from "./app.js";
+  import { onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  initShell();
+  const root = document.getElementById("profileRoot");
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      root.innerHTML = `<div class="panel" style="text-align:center;"><h2 style="font-size:18px; font-weight:800; margin-bottom:8px;">Not Signed In</h2><p style="color:var(--text-2); font-size:13px; margin-bottom:16px;">Sign in to view your profile.</p><a href="login.html" class="btn btn-primary">Sign In</a></div>`;
+      return;
+    }
+    render(user);
+  });
+
+  function render(user) {
+    const isAdmin = ADMIN_EMAILS.includes(user.email);
+    const avatar = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || user.email)}&background=2ea043&color=fff&size=128&bold=true`;
+
+    root.innerHTML = `
+      <div class="panel" style="text-align:center; margin-bottom:20px;">
+        <img src="${escapeHtml(avatar)}" alt="Avatar" style="width:72px; height:72px; border-radius:50%; border:2px solid var(--accent); margin:0 auto 12px;" />
+        <h1 style="font-size:20px; font-weight:800;">${escapeHtml(user.displayName || user.email.split("@")[0])}</h1>
+        <p style="color:var(--text-2); font-size:13px; margin-bottom:12px;">${escapeHtml(user.email)}</p>
+        ${isAdmin ? `<span style="display:inline-block; background:var(--warning); color:#000; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px; margin-bottom:12px;">👑 Admin</span>` : ""}
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+          <button class="btn btn-danger btn-sm" onclick="window.signOutNow()">Sign Out</button>
+          ${isAdmin ? `<a href="admin.html" class="btn btn-primary btn-sm">⚡ Admin Panel</a>` : ""}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="font-size:16px; font-weight:800; margin-bottom:12px;">⚙️ Account Settings</h2>
+        <form id="nameForm">
+          <div class="form-group">
+            <label>Profile Name</label>
+            <div style="display:flex; gap:8px;">
+              <input id="displayNameInput" class="input" type="text" value="${escapeHtml(user.displayName || "")}" placeholder="Set a display name" />
+              <button class="btn btn-primary" type="submit">Save</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    `;
+
+    window.signOutNow = async () => { await doSignOut(); };
+
+    document.getElementById("nameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("displayNameInput").value.trim();
+      try { await updateProfile(user, { displayName: name }); toast("✅ Name updated", "success"); setTimeout(() => render(user), 500); } 
+      catch (err) { toast("❌ " + err.message, "error"); }
+    });
+  }
+</script>
+</body>
+</html>

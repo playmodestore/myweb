@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Explore — PlaysMode</title>
+<meta name="monetag" content="b82851f579b459f6f287b4e0194426b8">
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232ea043'/><text x='50' y='70' font-size='60' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'>P</text></svg>" />
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="wrap top-bar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">P</span><span class="brand-text">PlaysMode<span class="dot">.</span></span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span style="font-weight:900;font-size:20px;">Menu</span>
+    <button class="close-btn" id="closeDrawer" style="font-size:24px;">✕</button>
+  </div>
+  <div class="drawer-section">
+    <h4>Appearance</h4>
+    <div class="theme-switch" id="themeSwitcher">
+      <button class="theme-btn" data-theme="snow">❄️</button>
+      <button class="theme-btn active" data-theme="dark">🌙</button>
+      <button class="theme-btn" data-theme="light">☀️</button>
+    </div>
+  </div>
+  <div class="drawer-section" id="userActions"></div>
+  <div class="drawer-section">
+    <h4>Connect</h4>
+    <a href="https://www.instagram.com/epicoplaysyt" target="_blank" class="drawer-link"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="IG"> Instagram</a>
+    <a href="https://youtube.com/@epicoplaysyt" target="_blank" class="drawer-link"><img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YT"> YouTube</a>
+    <a href="https://discord.gg/2EXE7hNwS" target="_blank" class="drawer-link"><img src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="DC"> Discord</a>
+    <a href="mailto:epicoyt89@gmail.com" class="drawer-link"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Mail"> Contact Gmail</a>
+  </div>
+</div>
+
+<main class="wrap" style="padding-top:20px; padding-bottom:80px;">
+  <h1 style="font-size:24px; font-weight:800; margin-bottom:16px;">Explore</h1>
+
+  <div class="panel" style="margin-bottom:16px; padding:12px;">
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <input id="searchInput" class="input" type="search" placeholder="Search resources by name..." />
+      <div style="display:flex; gap:8px;">
+        <select id="categoryFilter" class="select" style="flex:1;"></select>
+        <select id="sortSelect" class="select" style="flex:1;">
+          <option value="latest">Latest</option>
+          <option value="downloads">Most Downloaded</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <p id="resultCount" style="font-size:12px; color:var(--text-2); margin-bottom:12px;">Loading...</p>
+  <div class="grid" id="resultsGrid"></div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="ico">🏠</span><span>Home</span></a>
+  <a href="resources.html" class="nav-item active"><span class="ico">🔍</span><span>Search</span></a>
+  <a href="profile.html" class="nav-item" id="navProfile"><span class="ico">👤</span><span>Profile</span></a>
+</nav>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script type="module">
+  import { initShell, fetchResources, resourceCard, skeletonGrid } from "./app.js";
+  import { CATEGORIES } from "./firebase-config.js";
+  initShell();
+
+  const params = new URLSearchParams(location.search);
+  const searchInput = document.getElementById("searchInput");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const sortSelect = document.getElementById("sortSelect");
+  const grid = document.getElementById("resultsGrid");
+  const resultCount = document.getElementById("resultCount");
+
+  searchInput.value = params.get("q") || "";
+  sortSelect.value = params.get("sort") || "latest";
+
+  categoryFilter.innerHTML = '<option value="">All Categories</option>' + 
+    CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("");
+  categoryFilter.value = params.get("category") || "";
+
+  skeletonGrid(grid, 6);
+  let all = [];
+  try { all = await fetchResources(); } catch(e) { console.error(e); }
+
+  function apply() {
+    const q = searchInput.value.trim().toLowerCase();
+    const cat = categoryFilter.value;
+    const sort = sortSelect.value;
+
+    let list = all.filter(r => {
+      if (cat && r.category !== cat) return false;
+      if (q && !(r.title || "").toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (sort === "downloads") list.sort((a,b) => (b.downloads||0) - (a.downloads||0));
+    else list.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+
+    resultCount.textContent = `${list.length} resource${list.length === 1 ? "" : "s"} found`;
+    if (!list.length) { grid.innerHTML = `<div class="empty">No resources matched your search.</div>`; return; }
+    grid.innerHTML = list.map(resourceCard).join("");
+  }
+
+  const debounce = (fn, ms = 250) => { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); }; };
+  searchInput.addEventListener("input", debounce(apply));
+  categoryFilter.addEventListener("change", apply);
+  sortSelect.addEventListener("change", apply);
+  if (all.length) apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>404 — EPICO</title>
+<meta name="monetag" content="ff0251e65f737552b0d8a27f6bbc3d9d">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="wrap top-bar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">E</span>
+      <span class="brand-text">EPICO<span class="dot">.</span></span>
+    </a>
+    <button class="menu-btn" id="menuBtn">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span style="font-weight:800;font-size:18px;">Menu</span>
+    <button class="close-btn" id="closeDrawer">✕</button>
+  </div>
+  <div class="drawer-section">
+    <h4>Appearance</h4>
+    <div class="theme-switch" id="themeSwitcher">
+      <button class="theme-btn" data-theme="snow">❄️</button>
+      <button class="theme-btn active" data-theme="dark">🌙</button>
+      <button class="theme-btn" data-theme="light">☀️</button>
+    </div>
+  </div>
+  <div class="drawer-section" id="userActions"></div>
+</div>
+
+<main class="wrap" style="padding-top:60px; padding-bottom:80px; text-align:center;">
+  <h1 style="font-size:80px; font-weight:900; color:var(--accent); line-height:1;">404</h1>
+  <h2 style="font-size:22px; font-weight:800; margin-bottom:12px;">Page Not Found</h2>
+  <p style="color:var(--text-2); font-size:14px; margin-bottom:24px;">The page you are looking for does not exist or has been moved.</p>
+  <div style="display:flex; gap:10px; justify-content:center;">
+    <a href="index.html" class="btn btn-primary">Go Home</a>
+    <a href="resources.html" class="btn btn-ghost">Explore Resources</a>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="ico">🏠</span><span>Home</span></a>
+  <a href="index.html#categories" class="nav-item"><span class="ico">🗂️</span><span>Categories</span></a>
+  <a href="resources.html" class="nav-item"><span class="ico">🔍</span><span>Explore</span></a>
+  <a href="profile.html" class="nav-item"><span class="ico">👤</span><span>Profile</span></a>
+</nav>
+
+<div id="toastWrap" class="toast-wrap"></div>
+<script type="module">
+  import { initShell } from "./app.js";
+  initShell();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PlaysMode — Ultimate Minecraft Hub</title>
+<meta name="description" content="Discover the best premium Minecraft mods, skins, and textures." />
+<meta name="theme-color" content="#06080a" />
+<meta name="monetag" content="b82851f579b459f6f287b4e0194426b8">
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232ea043'/><text x='50' y='70' font-size='60' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'>P</text></svg>" />
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="wrap top-bar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">P</span><span class="brand-text">PlaysMode<span class="dot">.</span></span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span style="font-weight:900;font-size:20px;">Menu</span>
+    <button class="close-btn" id="closeDrawer" style="font-size:24px;">✕</button>
+  </div>
+  <div class="drawer-section">
+    <h4>Appearance</h4>
+    <div class="theme-switch" id="themeSwitcher">
+      <button class="theme-btn" data-theme="snow">❄️</button>
+      <button class="theme-btn active" data-theme="dark">🌙</button>
+      <button class="theme-btn" data-theme="light">☀️</button>
+    </div>
+  </div>
+  <div class="drawer-section" id="userActions"></div>
+  <div class="drawer-section">
+    <h4>Connect</h4>
+    <a href="https://www.instagram.com/epicoplaysyt" target="_blank" class="drawer-link"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="IG"> Instagram</a>
+    <a href="https://youtube.com/@epicoplaysyt" target="_blank" class="drawer-link"><img src="https://upload.wikimedia.org/wikipedia/commons/4/42/YouTube_icon_%282013-2017%29.png" alt="YT"> YouTube</a>
+    <a href="https://discord.gg/2EXE7hNwS" target="_blank" class="drawer-link"><img src="https://assets-global.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="DC"> Discord</a>
+    <a href="mailto:epicoyt89@gmail.com" class="drawer-link"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Mail"> Contact Gmail</a>
+  </div>
+</div>
+
+<section class="hero wrap">
+  <h1 class="hero-title">Your <span class="accent">Minecraft</span><br>Resource Hub</h1>
+  <p class="hero-sub">Discover, download and customize your game with premium resources.</p>
+  <a href="resources.html" class="btn btn-primary">Explore Resources</a>
+</section>
+
+<div class="wrap">
+  <!-- ✅ MONTAGE BANNER AD SLOT -->
+  <div id="montage-ad-slot" style="min-height:60px; display:grid; place-items:center; background:var(--bg-elev); border-radius:12px; border:1px dashed var(--border); margin-bottom:20px; font-size:11px; color:var(--text-3);">Advertisement</div>
+</div>
+
+<section class="section wrap">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px;">
+    <div><h2 style="font-size:20px; font-weight:800;">🔥 Top 5 Mods</h2><p style="font-size:12px; color:var(--text-2);">Most downloaded mods.</p></div>
+    <a href="resources.html?category=mods&sort=downloads" style="font-size:12px; font-weight:800; color:var(--accent);">View all</a>
+  </div>
+  <div class="grid" id="topModsGrid"></div>
+</section>
+
+<section class="section wrap">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px;">
+    <div><h2 style="font-size:20px; font-weight:800;">⭐ Featured</h2></div>
+    <a href="resources.html" style="font-size:12px; font-weight:800; color:var(--accent);">View all</a>
+  </div>
+  <div class="grid" id="featuredGrid"></div>
+</section>
+
+<section class="section wrap">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px;">
+    <div><h2 style="font-size:20px; font-weight:800;">🆕 Latest Uploads</h2></div>
+    <a href="resources.html?sort=latest" style="font-size:12px; font-weight:800; color:var(--accent);">View all</a>
+  </div>
+  <div class="grid" id="latestGrid"></div>
+</section>
+
+<footer style="padding:40px 0; text-align:center; border-top:1px solid var(--border); margin-top:20px;">
+  <div class="wrap">
+    <a class="brand" href="index.html" style="justify-content:center; margin-bottom:12px;"><span class="brand-mark">P</span><span class="brand-text">PlaysMode<span class="dot">.</span></span></a>
+    <p style="font-size:12px; color:var(--text-2);">© <span id="year"></span> PlaysMode. Made by <span style="color:var(--accent); font-weight:800;">EpicoPlaysYT</span></p>
+  </div>
+</footer>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item active"><span class="ico">🏠</span><span>Home</span></a>
+  <a href="resources.html" class="nav-item"><span class="ico">🔍</span><span>Search</span></a>
+  <a href="profile.html" class="nav-item" id="navProfile"><span class="ico">👤</span><span>Profile</span></a>
+</nav>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<!-- ✅ MONTAGE MULTITAG SCRIPT -->
+<script src="//libtl.com/sdk.js" data-zone="11149590" data-sdk="show_11149590"></script>
+
+<script type="module">
+  import { initShell, fetchResources, resourceCard, skeletonGrid } from "./app.js";
+  initShell();
+  const grids = ["featuredGrid","latestGrid","topModsGrid"];
+  grids.forEach(id => skeletonGrid(document.getElementById(id), 4));
+  try {
+    const all = await fetchResources();
+    const byNew = [...all].sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+    const topMods = all.filter(r => r.category === "mods").sort((a,b) => (b.downloads||0) - (a.downloads||0)).slice(0, 5);
+    const fill = (id, list, limit=4) => {
+      const el = document.getElementById(id);
+      if (!list.length) { el.innerHTML = `<div class="empty">No resources yet.</div>`; return; }
+      el.innerHTML = list.slice(0, limit).map(r => resourceCard(r)).join("");
+    };
+    fill("topModsGrid", topMods, 5);
+    fill("featuredGrid", all.filter(r => r.featured));
+    fill("latestGrid", byNew);
+  } catch (err) { grids.forEach(id => { document.getElementById(id).innerHTML = `<div class="empty">Failed to load.</div>`; }); }
+</script>
+</body>
+</html>

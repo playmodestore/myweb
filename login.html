@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign In — PlaysMode</title>
+<meta name="monetag" content="b82851f579b459f6f287b4e0194426b8">
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232ea043'/><text x='50' y='70' font-size='60' font-family='Arial' font-weight='900' fill='%23fff' text-anchor='middle'>P</text></svg>" />
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="wrap top-bar-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">P</span><span class="brand-text">PlaysMode<span class="dot">.</span></span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <span style="font-weight:900;font-size:20px;">Menu</span>
+    <button class="close-btn" id="closeDrawer" style="font-size:24px;">✕</button>
+  </div>
+  <div class="drawer-section">
+    <h4>Appearance</h4>
+    <div class="theme-switch" id="themeSwitcher">
+      <button class="theme-btn" data-theme="snow">❄️</button>
+      <button class="theme-btn active" data-theme="dark">🌙</button>
+      <button class="theme-btn" data-theme="light">☀️</button>
+    </div>
+  </div>
+  <div class="drawer-section" id="userActions"></div>
+</div>
+
+<main class="wrap" style="padding-top:40px; padding-bottom:80px;">
+  <div class="panel" style="max-width:400px; margin:0 auto;">
+    <h1 id="authTitle" style="font-size:22px; font-weight:800; margin-bottom:4px;">Welcome back</h1>
+    <p id="authSub" style="color:var(--text-2); font-size:13px; margin-bottom:20px;">Sign in to your PlaysMode account.</p>
+
+    <button class="btn btn-ghost" id="googleBtn" style="width:100%; margin-bottom:16px; height:44px;">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" style="margin-right:8px;" alt="" /> Continue with Google
+    </button>
+
+    <div style="display:flex; align-items:center; gap:10px; margin:16px 0; color:var(--text-3); font-size:12px;">
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+      <span>or</span>
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+    </div>
+
+    <form id="authForm">
+      <div class="form-group" id="nameGroup" style="display:none;">
+        <label>Profile Name (Optional)</label>
+        <input id="displayName" class="input" type="text" placeholder="Your name" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="email" class="input" type="email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="password" class="input" type="password" required placeholder="••••••••" minlength="6" />
+      </div>
+      <button class="btn btn-primary" id="submitBtn" type="submit" style="width:100%; height:44px;">Sign In</button>
+    </form>
+
+    <p style="text-align:center; font-size:13px; color:var(--text-2); margin-top:16px;" id="switchWrap">
+      Don't have an account? <a href="#" id="switchMode" style="color:var(--accent); font-weight:700;">Sign up</a>
+    </p>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span class="ico">🏠</span><span>Home</span></a>
+  <a href="resources.html" class="nav-item"><span class="ico">🔍</span><span>Search</span></a>
+  <a href="login.html" class="nav-item active"><span class="ico">👤</span><span>Profile</span></a>
+</nav>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script type="module">
+  import { auth } from "./firebase-config.js";
+  import { initShell, toast } from "./app.js";
+  import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  initShell();
+  let mode = "signin";
+
+  onAuthStateChanged(auth, (u) => { if (u) location.href = "profile.html"; });
+
+  const switchMode = (m) => {
+    mode = m;
+    document.getElementById("authTitle").textContent = m === "signup" ? "Create account" : "Welcome back";
+    document.getElementById("authSub").textContent = m === "signup" ? "Join PlaysMode — it's free." : "Sign in to your PlaysMode account.";
+    document.getElementById("nameGroup").style.display = m === "signup" ? "block" : "none";
+    document.getElementById("submitBtn").textContent = m === "signup" ? "Sign Up" : "Sign In";
+    document.getElementById("switchWrap").innerHTML = m === "signup" 
+      ? `Already have an account? <a href="#" id="switchMode" style="color:var(--accent); font-weight:700;">Sign in</a>`
+      : `Don't have an account? <a href="#" id="switchMode" style="color:var(--accent); font-weight:700;">Sign up</a>`;
+    document.getElementById("switchMode").addEventListener("click", (e) => { e.preventDefault(); switchMode(mode === "signin" ? "signup" : "signin"); });
+  };
+  switchMode("signin");
+
+  document.getElementById("googleBtn").addEventListener("click", async () => {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); toast("✅ Signed in", "success"); setTimeout(() => location.href = "profile.html", 500); } 
+    catch (e) { toast("Google failed: " + e.code, "error"); }
+  });
+
+  document.getElementById("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const name = document.getElementById("displayName").value.trim();
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true; btn.textContent = "Wait...";
+    try {
+      if (mode === "signup") {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        if (name) await updateProfile(cred.user, { displayName: name });
+        toast("✅ Account created!", "success");
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        toast("✅ Signed in", "success");
+      }
+      setTimeout(() => location.href = "profile.html", 600);
+    } catch (e) {
+      let msg = e.message;
+      if (e.code === "auth/invalid-credential" || e.code === "auth/wrong-password") msg = "Invalid email or password";
+      if (e.code === "auth/email-already-in-use") msg = "Email already in use";
+      toast("❌ " + msg, "error");
+    } finally { btn.disabled = false; btn.textContent = mode === "signup" ? "Sign Up" : "Sign In"; }
+  });
+</script>
+</body>
+</html>
